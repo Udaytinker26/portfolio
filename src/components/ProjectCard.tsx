@@ -1,7 +1,10 @@
+import type { CSSProperties } from 'react'
+import { trackGlow } from '../animations/glow'
+import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import type { Project } from '../data/projects'
 import { images } from '../data/images'
-import EditorialImage from './EditorialImage'
+import { useReducedMotion } from '../hooks/useReducedMotion'
 
 type ProjectCardProps = {
   project: Project
@@ -9,72 +12,112 @@ type ProjectCardProps = {
   reverse?: boolean
 }
 
-export default function ProjectCard({ project, onOpen, reverse = false }: ProjectCardProps) {
+function Cover({ project, className = '' }: { project: Project; className?: string }) {
   return (
-    <button
+    <div className={`relative overflow-hidden rounded-2xl border border-white/10 bg-bg-raised ${className}`}>
+      <img
+        src={images.projects[project.id]}
+        alt={`${project.title} preview`}
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.045]"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/40 via-transparent to-transparent" />
+      {project.note && (
+        <span className="absolute bottom-4 right-4 rounded-full border border-white/10 bg-bg/70 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.15em] text-muted backdrop-blur">
+          {project.note}
+        </span>
+      )}
+      <span className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-bg/70 text-fg backdrop-blur transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:border-accent group-hover:bg-accent group-hover:text-bg">
+        <ArrowUpRight size={17} />
+      </span>
+    </div>
+  )
+}
+
+
+export default function ProjectCard({ project, onOpen, reverse = false }: ProjectCardProps) {
+  const reducedMotion = useReducedMotion()
+
+  return (
+    <motion.button
+      onMouseMove={trackGlow}
       onClick={onOpen}
       data-cursor="project"
-      className="group block w-full border-t border-line py-20 text-left first:border-t-0 sm:py-32"
       aria-haspopup="dialog"
+      initial={reducedMotion ? false : { opacity: 0, y: 60 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+      style={{ '--accent-card': project.accent } as CSSProperties}
+      className="glow-card group relative grid w-full items-center gap-10 rounded-3xl border border-line bg-bg-raised/40 p-5 text-left sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:gap-14 lg:p-10"
     >
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="font-mono text-xs text-muted">{project.number} /</span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent sm:text-xs">{project.category}</span>
+      <Cover project={project} className={`aspect-[16/10] ${reverse ? 'lg:order-2' : ''}`} />
+
+      <div className="relative">
+        <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] sm:text-xs">
+          <span className="text-muted">{project.number}</span>
+          <span className="h-px w-8 bg-line" />
+          <span style={{ color: project.accent }}>{project.category}</span>
+        </div>
+        <h3
+          className="font-display mt-5 font-semibold uppercase leading-[0.95] tracking-tight text-fg transition-transform duration-500 group-hover:translate-x-1"
+          style={{ fontSize: 'clamp(2rem, 3.6vw, 3.4rem)' }}
+        >
+          {project.title}
+        </h3>
+        {project.subtitle && (
+          <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.15em] text-muted">{project.subtitle}</p>
+        )}
+        <p className="mt-6 text-base leading-relaxed text-muted sm:text-lg">{project.description}</p>
+        <div className="mt-7 flex flex-wrap gap-2">
+          {project.tech.map((tech) => (
+            <span key={tech} className="rounded-full border border-line bg-bg/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+              {tech}
+            </span>
+          ))}
+        </div>
+        <span className="mt-8 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.15em] text-fg">
+          View Case Study
+          <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+        </span>
       </div>
+    </motion.button>
+  )
+}
 
-      <h3
-        className="font-display mt-4 font-semibold uppercase leading-[0.95] tracking-tight text-fg transition-transform duration-500 group-hover:translate-x-2 sm:mt-6"
-        style={{ fontSize: 'clamp(2.75rem, 7vw, 6.5rem)' }}
-      >
-        {project.title}
-      </h3>
-      {project.subtitle && (
-        <p className="mt-4 font-mono text-xs uppercase tracking-[0.15em] text-muted sm:text-sm">{project.subtitle}</p>
-      )}
+export function ProjectTile({ project, onOpen, index }: { project: Project; onOpen: () => void; index: number }) {
+  const reducedMotion = useReducedMotion()
 
-      <div className={`mt-14 w-full sm:mt-20 lg:w-[82%] ${reverse ? 'lg:ml-auto' : 'lg:mr-auto'}`}>
-        <EditorialImage
-          src={images.projects[project.id]}
-          alt={project.title}
-          interactive
-          gradient
-          cursor="project"
-          className="aspect-[4/3] sm:aspect-[16/9]"
-          fallback={
-            <>
-              <div className="bg-grid absolute inset-0 opacity-60 transition-transform duration-700 ease-out group-hover:scale-105" />
-              <span className="font-display select-none text-[10rem] font-semibold leading-none text-fg/[0.06] sm:text-[16rem]">
-                {project.number}
-              </span>
-            </>
-          }
-          overlay={
-            <div className="flex h-full flex-col justify-between p-6 sm:p-8">
-              <span className="ml-auto flex h-12 w-12 items-center justify-center rounded-full border border-line bg-bg/80 text-fg transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:border-accent group-hover:text-accent">
-                <ArrowUpRight size={18} />
-              </span>
-            </div>
-          }
-        />
-      </div>
-
-      <div className="mt-12 flex flex-col gap-8 sm:mt-16 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
-        <p className="max-w-xl text-lg leading-relaxed text-muted sm:text-xl">{project.description}</p>
-
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-wrap gap-2 lg:justify-end">
-            {project.tech.map((tech) => (
-              <span key={tech} className="rounded-full border border-line px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
-                {tech}
-              </span>
-            ))}
-          </div>
-          <span className="inline-flex w-fit items-center gap-2 font-mono text-xs uppercase tracking-[0.15em] text-fg lg:ml-auto">
-            View Project
-            <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
-          </span>
+  return (
+    <motion.button
+      onMouseMove={trackGlow}
+      onClick={onOpen}
+      data-cursor="project"
+      aria-haspopup="dialog"
+      initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.7, delay: (index % 3) * 0.08, ease: [0.16, 1, 0.3, 1] }}
+      style={{ '--accent-card': project.accent } as CSSProperties}
+      className="glow-card group relative flex h-full w-full flex-col rounded-3xl border border-line bg-bg-raised/40 p-4 text-left transition-transform duration-500 hover:-translate-y-1.5 sm:p-5"
+    >
+      <Cover project={project} className="aspect-[16/10]" />
+      <div className="flex flex-1 flex-col px-1 pb-1 pt-6">
+        <div className="flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.18em]">
+          <span style={{ color: project.accent }}>{project.category}</span>
+          <span className="text-muted">{project.number}</span>
+        </div>
+        <h3 className="font-display mt-3 text-2xl font-semibold uppercase leading-tight tracking-tight text-fg">{project.title}</h3>
+        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted">{project.description}</p>
+        <div className="mt-auto flex flex-wrap gap-1.5 pt-5">
+          {project.tech.slice(0, 4).map((tech) => (
+            <span key={tech} className="rounded-full border border-line px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+              {tech}
+            </span>
+          ))}
         </div>
       </div>
-    </button>
+    </motion.button>
   )
 }

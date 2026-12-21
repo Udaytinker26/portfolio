@@ -25,8 +25,8 @@ export default function ArchitectureSection() {
           systems.
         </motion.h2>
 
-        <div className="mt-28 space-y-32 sm:mt-36 sm:space-y-40">
-          {projects.map((project) => (
+        <div className="mt-28 grid gap-24 sm:mt-36 lg:grid-cols-2 lg:gap-12">
+          {projects.filter((p) => p.featured && p.architecture.length).slice(0, 2).map((project) => (
             <motion.div
               key={project.id}
               variants={fadeUp}

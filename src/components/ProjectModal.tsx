@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { X, ExternalLink } from 'lucide-react'
+import { X, ExternalLink, FolderGit2 } from 'lucide-react'
 import type { Project } from '../data/projects'
 import { images } from '../data/images'
 import ArchitectureVisual from './ArchitectureVisual'
@@ -41,7 +41,8 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           aria-label={project.title}
         >
           <motion.div
-            className="h-full w-full max-w-5xl overflow-y-auto border border-line bg-bg px-6 py-12 sm:px-12 sm:py-20 lg:px-20"
+            data-lenis-prevent
+            className="h-full w-full max-w-5xl overflow-y-auto overscroll-contain rounded-3xl border border-line bg-bg px-6 py-12 sm:px-12 sm:py-20 lg:px-20"
             initial={{ clipPath: 'inset(6% 6% 94% 6% round 4px)', opacity: 0 }}
             animate={{ clipPath: 'inset(0% 0% 0% 0% round 4px)', opacity: 1 }}
             exit={{ clipPath: 'inset(6% 6% 94% 6% round 4px)', opacity: 0 }}
@@ -116,15 +117,35 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
               </div>
             </div>
 
-            <a
-              href="https://github.com/Udaytinker26"
-              target="_blank"
-              rel="noreferrer"
-              data-cursor="external"
-              className="mt-16 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.15em] text-fg underline-grow"
-            >
-              View on GitHub <ExternalLink size={13} />
-            </a>
+            <div className="mt-16 flex flex-wrap items-center gap-4">
+              {project.github && (
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor="external"
+                  className="inline-flex items-center gap-2 rounded-full bg-fg px-6 py-3.5 font-mono text-xs uppercase tracking-[0.15em] text-bg transition-colors hover:bg-accent"
+                >
+                  <FolderGit2 size={14} /> View Code
+                </a>
+              )}
+              {project.live && (
+                <a
+                  href={project.live}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor="external"
+                  className="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3.5 font-mono text-xs uppercase tracking-[0.15em] text-fg transition-colors hover:border-accent hover:text-accent"
+                >
+                  Live Site <ExternalLink size={13} />
+                </a>
+              )}
+              {!project.github && !project.live && (
+                <span className="font-mono text-xs uppercase tracking-[0.15em] text-muted">
+                  Private / client codebase — happy to walk through it in an interview.
+                </span>
+              )}
+            </div>
           </motion.div>
         </motion.div>
       )}

@@ -3,7 +3,8 @@ export const personal = {
   firstName: 'Uday',
   lastName: 'Tinker',
   role: 'Software Developer',
-  positioning: 'FULL-STACK · AI/ML · RAG · BACKEND · MOBILE',
+  tagline: 'Generative AI & Backend',
+  positioning: 'GENERATIVE AI · RAG · AGENTS · BACKEND',
   location: 'Jaipur, Rajasthan, India',
   locationShort: 'Jaipur, India',
   phone: '+91 7339943138',
@@ -17,21 +18,21 @@ export const personal = {
   resumeUrl: '/resume.pdf',
 
   heroMetaTop: ['JAIPUR, INDIA', '2026', 'SOFTWARE DEVELOPER'],
-  heroLines: ['I BUILD', 'INTELLIGENT', 'DIGITAL', 'SYSTEMS.'],
-  heroStack: ['FULL-STACK', 'AI / ML', 'RAG', 'BACKEND', 'MOBILE'],
+  heroLines: ['I BUILD', 'INTELLIGENT', 'SOFTWARE', 'SYSTEMS.'],
+  heroStack: ['LLM APPS', 'RAG', 'AI AGENTS', 'BACKEND', 'APIs'],
   heroIntro:
-    'Software developer working across full-stack systems, AI applications, RAG pipelines and intelligent products.',
+    'Software developer building LLM applications, RAG pipelines, AI agents and REST APIs with Python, FastAPI, LangChain, LangGraph and Node.js.',
   heroStatement:
     'Building reliable software systems and intelligent products across web, mobile, backend, and AI.',
   heroMeta: ['JAIPUR, INDIA', 'SOFTWARE DEVELOPER', 'OPEN TO BUILDING GREAT PRODUCTS'],
 
   summary:
-    "I'm a B.Tech Computer Science graduate with a strong foundation in programming concepts, software design principles, and software development life cycle methodologies. I'm focused on learning, growing within engineering environments, building reliable software, and collaborating with engineers and stakeholders to deliver high-quality solutions.",
+    'Software Developer building LLM applications, Retrieval-Augmented Generation (RAG) pipelines, AI agents, and REST APIs with Python, FastAPI, LangChain, LangGraph, and Node.js. Experienced in vector search, automated testing, and controlled tool execution for reliable AI features.',
   aboutHeading: 'I BUILD SOFTWARE AT THE INTERSECTION OF ENGINEERING AND INTELLIGENCE.',
   aboutParagraph:
-    "My foundation is in Computer Science — data structures, systems design, and the software development lifecycle. From there I've built toward full-stack development and, more recently, AI/ML: retrieval-augmented generation, LLM-backed agents, and the backend systems that make them reliable. I care about writing software that holds up in production, and about the collaborative side of engineering — working closely with other developers to scope work, review code, and ship things that work.",
+    "I'm a software developer at iSkylar Technologies, where I build LLM applications and the backend systems around them — an enterprise RAG pipeline with OpenAI embeddings, Pinecone and Claude, a customer-facing AI chatbot with WebSocket live chat, and authenticated APIs with Express, MongoDB and JWT. I care about AI features that are reliable: vector search that returns the right context, automated tests that catch regressions, and agents that only execute tools under clear policy checks and limits.",
 
-  engineeringFocus: ['FULL-STACK', 'AI / ML', 'RAG', 'BACKEND', 'MOBILE'],
+  engineeringFocus: ['LLM APPS', 'RAG', 'AI AGENTS', 'BACKEND', 'MOBILE'],
 
   architectureHeading: 'HOW I THINK ABOUT INTELLIGENT SYSTEMS',
 
@@ -39,17 +40,17 @@ export const personal = {
   contactSub: 'Have an idea, product, or engineering challenge? Let’s talk.',
   currentFocus: [
     'RAG Systems',
-    'AI Agents',
-    'Full-Stack Applications',
-    'Backend Engineering',
+    'AI Agents & Tool Use',
+    'LLM Evaluation & Testing',
+    'Backend APIs',
     'AI-Powered Products',
   ],
 }
 
 export const stats = [
-  { value: 5, suffix: '+', label: 'TEAM SIZE' },
-  { value: 28, suffix: '+', label: 'TEST CASES' },
-  { value: 5, suffix: '+', label: 'REST APIs' },
-  { value: 22, suffix: '', label: 'CROP TYPES' },
+  { value: 28, suffix: '', label: 'AUTOMATED RAG TESTS' },
+  { value: 10, suffix: '', label: 'PROJECTS SHIPPED' },
+  { value: 5, suffix: '+', label: 'REST APIs AT INTERNSHIP' },
+  { value: 22, suffix: '', label: 'CROP CATEGORIES' },
   { value: 7.79, suffix: '', label: 'CGPA', decimals: 2 },
 ]
