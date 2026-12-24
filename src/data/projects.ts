@@ -1,218 +1,223 @@
 export type Project = {
   id: string
-  number: string
   title: string
   subtitle: string
-  category: string
   description: string
   overview: string
   features: string[]
   tech: string[]
   architecture: string[]
-  architectureBranches?: { label: string; steps: string[] }[]
-  /** Shown as large showcase rows; the rest go in the grid. */
-  featured?: boolean
-  /** Accent colour used for glows on this project's card. */
-  accent: string
+  /** Steps that act as safety gates, highlighted in the diagram. */
+  gates?: string[]
+  facts?: { value: string; label: string }[]
+  image?: string
   github?: string
-  live?: string
-  /** Shown on the card when the image is an illustration, not a screenshot. */
-  note?: string
 }
 
 const gh = (repo: string) => `https://github.com/Udaytinker26/${repo}`
 
-export const projects: Project[] = [
-  {
-    id: 'rag-enterprise-agent',
-    number: '01',
-    title: 'Enterprise RAG Knowledge Agent',
-    subtitle: 'Built at iSkylar Technologies',
-    category: 'AI / Retrieval-Augmented Generation',
-    featured: true,
-    accent: '#6f8cff',
-    note: 'Client work · architecture view',
-    description:
-      'An enterprise knowledge retrieval pipeline that grounds Claude’s answers in company documents through OpenAI embeddings and Pinecone vector search.',
-    overview:
-      'An end-to-end Retrieval-Augmented Generation pipeline for enterprise knowledge: documents are ingested and chunked, embedded with OpenAI, indexed in Pinecone and retrieved through LangChain so Claude can answer with grounded context. A 28-test automated suite guards the retrieval and integration paths.',
-    features: [
-      'Document ingestion and chunking pipeline',
-      'OpenAI embeddings indexed in Pinecone',
-      'Semantic vector search for context retrieval',
-      'LangChain retrieval orchestration',
-      'Claude for context-grounded responses',
-      '28-test automated suite for retrieval workflows',
-      'Failure investigation across retrieval and integration paths',
-    ],
-    tech: ['Python', 'LangChain', 'OpenAI', 'Pinecone', 'Claude', 'FastAPI'],
-    architecture: ['DOCUMENTS', 'CHUNKING', 'OPENAI EMBEDDINGS', 'PINECONE', 'SEMANTIC RETRIEVAL', 'LANGCHAIN', 'CLAUDE', 'GROUNDED RESPONSE'],
-  },
-  {
-    id: 'browser-automation-agent',
-    number: '02',
-    title: 'Browser Automation Agent',
-    subtitle: 'Controlled tool execution with LangGraph',
-    category: 'AI Agents',
-    featured: true,
-    accent: '#22d3ee',
-    note: 'Architecture view',
-    description:
-      'An LLM agent that plans browser tasks, picks structured actions and executes tools under policy checks, confirmations and retry limits.',
-    overview:
-      'A LangGraph agent for browser tasks. It plans, selects structured actions and executes tools — but only through guard rails: policy checks, capability validation, request-bound confirmations and hard limits on actions and retries, so the agent stays predictable.',
-    features: [
-      'Agent workflows for task planning',
-      'Structured action selection',
-      'Controlled tool execution',
-      'Policy checks and capability validation',
-      'Request-bound confirmations for sensitive steps',
-      'Action and retry limits',
-    ],
-    tech: ['Python', 'LangGraph', 'LLMs', 'Tool Calling'],
-    architecture: ['USER TASK', 'PLANNER', 'ACTION SELECTION', 'POLICY CHECK', 'CONFIRMATION', 'TOOL EXECUTION', 'RESULT'],
-  },
-  {
-    id: 'shl-assessment-recommender',
-    number: '03',
-    title: 'AI Assessment Recommender',
-    subtitle: 'Conversational API deployed on Render',
-    category: 'AI / Backend API',
-    featured: true,
-    accent: '#34d399',
-    github: gh('shl-assessment-recommender'),
-    description:
-      'A stateless FastAPI service that turns a hiring conversation into a grounded shortlist of SHL assessments — no hallucinated URLs.',
-    overview:
-      'A stateless conversational API: every /chat request carries the full history and the service returns a catalog-grounded shortlist. It validates the SHL catalog on startup, detects clarification, refinement, comparison and refusal intents, and ranks assessments using catalog metadata with type-aware boosts.',
-    features: [
-      'Stateless /chat endpoint with full conversation history',
-      'Catalog validated with Pydantic on startup',
-      'Clarification, refinement, comparison and refusal intents',
-      'Prompt-injection and off-topic refusal',
-      'Type-aware ranking over catalog metadata',
-      'Exact response schema, tested with pytest',
-      'Deployed on Render, Dockerised',
-    ],
-    tech: ['FastAPI', 'Python', 'Pydantic', 'Groq', 'Gemini', 'Docker', 'Render'],
-    architecture: ['CONVERSATION', 'INTENT DETECTION', 'CATALOG RETRIEVAL', 'TYPE-AWARE RANKING', 'SCHEMA-SAFE RESPONSE'],
-  },
-  {
-    id: 'fasal-mitra',
-    number: '04',
-    title: 'Fasal Mitra',
-    subtitle: 'AI-powered crop advisory app',
-    category: 'AI / Mobile',
-    featured: true,
-    accent: '#4ade80',
-    github: gh('Fasal_mitra_App'),
-    description:
-      'A Flutter app that recommends crops from soil and weather values and answers farmers in Hindi through a voice-enabled chatbot.',
-    overview:
-      'Fasal Mitra combines a Random Forest crop recommender, served from a Flask API, with a Hindi voice chatbot and camera-based crop disease detection — making agricultural guidance accessible to farmers in their own language.',
-    features: [
-      'Random Forest (200 trees) across 22 crop categories',
-      'Flask REST API returning ranked recommendations with confidence',
-      'Hindi AI chatbot with voice conversation',
-      'Camera-based crop disease detection',
-      'Groq LLM for conversational answers',
-      'Flutter app for Android and iOS',
-    ],
-    tech: ['Flutter', 'Flask', 'scikit-learn', 'Groq', 'Python'],
-    architecture: [],
-    architectureBranches: [
-      { label: 'Crop Recommendation', steps: ['SOIL + WEATHER', 'FLASK API', 'RANDOM FOREST', 'RANKED CROPS'] },
-      { label: 'Voice Assistant', steps: ['HINDI SPEECH', 'GROQ LLM', 'HINDI REPLY'] },
-    ],
-  },
-  {
-    id: 'flutter-ai-assistant',
-    number: '05',
-    title: 'Flutter AI Assistant',
-    subtitle: 'VS Code extension',
-    category: 'Developer Tools',
-    accent: '#38bdf8',
-    note: 'Architecture view',
-    description: 'A coding assistant for VS Code with streaming chat that uses the active file as context.',
-    overview:
-      'A VS Code extension for Flutter developers. It reads the active file, assembles it into the prompt and streams answers from the Groq API into a chat panel inside the editor.',
-    features: ['Streaming chat inside VS Code', 'Active file used as context', 'Groq API for fast responses', 'Built for Flutter / Dart workflows'],
-    tech: ['TypeScript', 'VS Code API', 'Groq API'],
-    architecture: ['ACTIVE FILE', 'PROMPT ASSEMBLY', 'GROQ API', 'STREAMED CHAT'],
-  },
-  {
-    id: 'urbancart',
-    number: '06',
-    title: 'UrbanCart',
-    subtitle: 'E-commerce admin & storefront',
-    category: 'Full-Stack Web',
-    accent: '#f472b6',
-    github: gh('UrbanCart'),
-    description: 'A React admin dashboard and storefront with products, orders, customers, cart, checkout and payment flow.',
-    overview:
-      'UrbanCart pairs a store-management dashboard (inventory stats, monthly sales chart, product CRUD) with a customer storefront — product details, cart, checkout and payment — all talking to a REST backend.',
-    features: ['Admin login and protected routes', 'Dashboard with stats and sales chart', 'Product CRUD against a REST API', 'Storefront, cart, checkout and payment flow', 'Tailwind-styled responsive layout'],
-    tech: ['React', 'Vite', 'Tailwind CSS', 'React Router', 'REST APIs'],
-    architecture: ['REACT UI', 'ROUTER', 'REST API', 'PRODUCTS / ORDERS'],
-  },
-  {
-    id: 'smart-expense-tracker',
-    number: '07',
-    title: 'Smart Expense Tracker',
-    subtitle: 'Offline-first Flutter app',
-    category: 'Mobile',
-    accent: '#2dd4bf',
-    github: gh('smart-expense-tracker'),
-    description: 'A Flutter expense tracker that stores data locally in SQLite and auto-categorises expenses from their titles.',
-    overview:
-      'An offline-first expense tracker. Expenses are stored in SQLite and each new entry is categorised automatically — food, travel, shopping, entertainment or bills — from keywords in its title.',
-    features: ['Local SQLite storage (sqflite)', 'Keyword-based auto categorisation', 'Provider state management', 'Charts with fl_chart'],
-    tech: ['Flutter', 'Dart', 'SQLite', 'Provider'],
-    architecture: ['ADD EXPENSE', 'AUTO CATEGORY', 'SQLITE', 'LIST + CHARTS'],
-  },
-  {
-    id: 'hogwarts',
-    number: '08',
-    title: 'Hogwarts Scroll Experience',
-    subtitle: 'Cinematic, scroll-driven website',
-    category: 'Frontend / Motion',
-    accent: '#fbbf24',
-    github: gh('harryPotter'),
-    live: 'https://harry-potter-nu-rust.vercel.app',
-    description: 'A cinematic fan-made website with scroll-driven scenes, houses, spells and a journey through the seven years.',
-    overview:
-      'An immersive, scroll-driven fan site: layered scenes, atmospheric imagery and typographic motion take the visitor from the lake to the castle, through the houses, spells and the seven years.',
-    features: ['Scroll-driven scene transitions', 'Layered parallax imagery', 'Sections for houses, spells and wizards', 'Deployed on Vercel'],
-    tech: ['JavaScript', 'Vite', 'CSS Animations', 'Vercel'],
-    architecture: ['SCROLL', 'SCENE TIMELINE', 'LAYERED VISUALS'],
-  },
-  {
-    id: 'social-media-analyzer',
-    number: '09',
-    title: 'Social Media Content Analyzer',
-    subtitle: 'PDF & image text extraction',
-    category: 'Web / OCR',
-    accent: '#a78bfa',
-    github: gh('Social-media-Content-Analyzer'),
-    description: 'Upload PDFs or images, extract their text with PDF.js and Tesseract OCR, and get suggestions to improve it for social media.',
-    overview:
-      'A browser-based tool for content creators: drag in PDFs or images, extract the text with PDF.js or Tesseract.js OCR, and review suggestions on readability and keywords.',
-    features: ['Drag-and-drop multi-file upload', 'PDF parsing with PDF.js', 'Image OCR with Tesseract.js', 'Readability and keyword suggestions', 'Responsive layout'],
-    tech: ['JavaScript', 'PDF.js', 'Tesseract.js', 'HTML', 'CSS'],
-    architecture: ['UPLOAD', 'PDF.JS / OCR', 'TEXT ANALYSIS', 'SUGGESTIONS'],
-  },
-  {
-    id: 'calculator',
-    number: '10',
-    title: 'Calculator',
-    subtitle: 'Vanilla web fundamentals',
-    category: 'Web',
-    accent: '#94a3b8',
-    github: gh('Calculator'),
-    description: 'A simple calculator with number and operator keys, a clear button and a display — built with plain HTML, CSS and JavaScript.',
-    overview: 'An early fundamentals project: a calculator built with plain HTML, CSS and JavaScript, with number and operator keys, clear and a display screen.',
-    features: ['Number and operator keys', 'Clear and evaluate', 'Display screen', 'No frameworks'],
-    tech: ['HTML', 'CSS', 'JavaScript'],
-    architecture: ['KEYPAD', 'EXPRESSION', 'DISPLAY'],
-  },
-]
+/* ---------- Machine learning ---------- */
+
+export const cropModel: Project = {
+  id: 'crop-model',
+  title: 'Crop recommendation model',
+  subtitle: 'The model behind Fasal Mitra, a Hindi crop advisory app',
+  description:
+    'A Random Forest that reads soil and weather and recommends what to grow. This is the real model, running in your browser. Move a slider and watch its 200 trees vote again.',
+  overview:
+    'Fasal Mitra helps farmers decide what to plant. A Random Forest trained on 2,200 soil and weather samples ranks 22 crops, a Flask API serves the ranking with confidence scores, and a Flutter app adds a Hindi voice chatbot and camera-based disease detection.',
+  features: [
+    'Random Forest of 200 trees over 7 soil and weather features',
+    '99.6% mean accuracy in 5-fold cross-validation on the benchmark dataset',
+    'Rainfall and humidity turned out to be the two strongest features',
+    'Flask API returns ranked crops with confidence',
+    'Fertiliser advice from nitrogen, phosphorus and potassium levels',
+    'Hindi voice chatbot powered by a Groq-hosted LLM',
+  ],
+  facts: [
+    { value: '99.6%', label: 'cross-validated accuracy' },
+    { value: '2,200', label: 'training samples' },
+    { value: '22', label: 'crops' },
+  ],
+  tech: ['Python', 'scikit-learn', 'Pandas', 'Flask', 'Flutter', 'Groq'],
+  architecture: ['Soil and weather', 'Flask API', 'Random Forest', '200 votes', 'Ranked crops'],
+  image: '/images/projects/fasal-mitra.webp',
+  github: gh('crop-recommendation-backend'),
+}
+
+/* ---------- LLMs and agents ---------- */
+
+export const desktopAgent: Project = {
+  id: 'desktop-agent',
+  title: 'Desktop AI agent',
+  subtitle: 'Controls a Windows PC and its browser',
+  description:
+    'Ask it about your own computer and it tells you where a file is and what it does. Ask it to do something and it takes over the browser: sending an email, finding someone on LinkedIn or ordering from Amazon or Flipkart.',
+  overview:
+    'An AI agent that runs on a Windows desktop. It answers questions about the files on the machine, and it turns plain instructions into actions, on the desktop and inside the browser. The language model runs locally through Ollama.',
+  features: [
+    'Answers questions about files: where they are and what they do',
+    'Controls the Windows desktop from plain-language instructions',
+    'Writes and sends email through the browser',
+    'Searches for people on LinkedIn',
+    'Finds and orders products on sites like Amazon and Flipkart',
+    'Runs on a local model through Ollama',
+  ],
+  tech: ['Python', 'Ollama', 'LLM tool calling', 'Desktop automation', 'Browser automation', 'Prompt engineering'],
+  architecture: ['Your request', 'Local LLM on Ollama', 'Plan the steps', 'Desktop or browser', 'Act on screen', 'Report back'],
+}
+
+export const knowledgeBot: Project = {
+  id: 'knowledge-bot',
+  title: 'Chat with any knowledge base',
+  subtitle: 'RAG chatbot',
+  description:
+    'Give it a PDF, a document or a database and start asking. It searches what you added and answers from that.',
+  overview:
+    'A retrieval-augmented chatbot that is not tied to one topic. Whatever you load becomes its knowledge base. Each question is matched against that content, and the best matches are handed to the LLM to write the answer.',
+  features: [
+    'Works with PDFs, documents and databases',
+    'Switch the knowledge base and the same bot covers a new subject',
+    'Semantic search finds the relevant content for each question',
+    'Answers are based on the content you added',
+  ],
+  tech: ['Python', 'RAG', 'Embeddings', 'Vector search', 'LLMs', 'Prompt engineering'],
+  architecture: ['PDFs, documents, databases', 'Split into chunks', 'Embeddings', 'Vector search', 'LLM', 'Answer'],
+}
+
+export const rag: Project = {
+  id: 'rag',
+  title: 'Enterprise RAG assistant',
+  subtitle: 'Built at iSkylar Technologies',
+  description:
+    'Answers questions from company documents. It finds the passages that matter first, then lets the LLM answer only from those.',
+  overview:
+    'An end-to-end retrieval-augmented generation pipeline. Documents are ingested, split into chunks, embedded with OpenAI and indexed in Pinecone. LangChain retrieves the best context and Claude writes an answer grounded in it.',
+  features: [
+    'Document ingestion and chunking',
+    'OpenAI embeddings indexed in Pinecone',
+    'Semantic search for context retrieval',
+    'Claude for context-grounded answers',
+    '28 automated tests over retrieval and integration paths',
+  ],
+  facts: [{ value: '28', label: 'automated tests on retrieval and integration' }],
+  tech: ['Python', 'LangChain', 'OpenAI', 'Pinecone', 'Claude', 'FastAPI'],
+  architecture: ['Documents', 'Chunking', 'OpenAI embeddings', 'Pinecone', 'Semantic retrieval', 'Claude', 'Grounded answer'],
+}
+
+export const agent: Project = {
+  id: 'agent',
+  title: 'Browser automation agent',
+  subtitle: 'Controlled tool use with LangGraph',
+  description: 'An LLM agent that plans browser tasks and acts on them, but only after passing policy checks and asking first.',
+  overview:
+    'A LangGraph agent for browser tasks. It plans, picks structured actions and executes tools through guard rails: policy checks, capability validation, confirmations tied to each request, and hard limits on actions and retries.',
+  features: [
+    'Task planning with agent workflows',
+    'Structured action selection',
+    'Policy checks and capability validation',
+    'Request-bound confirmation for sensitive steps',
+    'Action and retry limits',
+  ],
+  tech: ['Python', 'LangGraph', 'LLMs', 'Tool calling'],
+  architecture: ['User task', 'Planner', 'Action selection', 'Policy check', 'Confirmation', 'Tool execution', 'Result'],
+  gates: ['Policy check', 'Confirmation'],
+}
+
+export const chatbot: Project = {
+  id: 'chatbot',
+  title: 'AI sales chatbot',
+  subtitle: 'Built at iSkylar Technologies',
+  description: 'Answers visitors from an approved knowledge base, and goes silent the moment a person joins the chat.',
+  overview:
+    'A website chatbot that answers company questions and captures enquiries. Screening runs before any LLM call, answers use only approved articles, and lead capture follows fixed logic, so nothing is lost if the model is down. A teammate can take over any conversation live.',
+  features: [
+    'Works with a self-hosted Ollama model or Claude',
+    'Prompt-injection screening before any tokens are spent',
+    'Personal details masked before the model sees a message',
+    'Retrieval over approved articles only',
+    'Live human takeover over WebSockets',
+    'Leads and follow-up jobs saved in one transaction',
+  ],
+  tech: ['Node.js', 'Express', 'MongoDB', 'Ollama', 'Claude', 'WebSockets'],
+  architecture: ['Visitor message', 'Screening', 'PII masking', 'Knowledge search', 'LLM answer', 'Human takeover'],
+  gates: ['Screening', 'PII masking'],
+}
+
+export const recommender: Project = {
+  id: 'recommender',
+  title: 'Assessment recommender',
+  subtitle: 'Conversational API',
+  description: 'Turns a hiring conversation into a shortlist from a 305-item catalog. It can only recommend tests that exist.',
+  overview:
+    'A stateless FastAPI service. Each request carries the whole conversation, and the service decides whether to clarify, refine, compare or refuse. An early version leaned on a remote LLM for those decisions. Moving them into tested code made the behaviour predictable.',
+  features: [
+    'Clarify, refine, compare and refuse intents',
+    'Ranking over a validated 305-item catalog',
+    'Refuses prompt injection and off-topic requests',
+    'Exact response schema, covered by pytest',
+    'Packaged with Docker',
+  ],
+  tech: ['Python', 'FastAPI', 'Pydantic', 'pytest', 'Docker'],
+  architecture: ['Conversation', 'Intent detection', 'Catalog retrieval', 'Ranking', 'Validated response'],
+  image: '/images/projects/shl-assessment-recommender.webp',
+  github: gh('shl-assessment-recommender'),
+}
+
+export const assistant: Project = {
+  id: 'assistant',
+  title: 'Flutter AI assistant',
+  subtitle: 'VS Code extension',
+  description: 'A coding assistant that reads the file you have open and streams its answer beside your code.',
+  overview:
+    'A VS Code extension for Flutter developers. It adds the active file to the prompt and streams answers from the Groq API into a chat panel inside the editor.',
+  features: ['Streaming chat inside VS Code', 'Active file used as context', 'Fast responses from the Groq API', 'Made for Flutter and Dart'],
+  tech: ['TypeScript', 'VS Code API', 'Groq API'],
+  architecture: ['Active file', 'Prompt assembly', 'Groq API', 'Streamed answer'],
+}
+
+/* ---------- Data ---------- */
+
+export const worktrack: Project = {
+  id: 'worktrack',
+  title: 'WorkTrack telemetry pipeline',
+  subtitle: 'Data engineering at iSkylar Technologies',
+  description:
+    'Desktop apps go offline, retry and send the same minute twice. This pipeline turns that stream into one correct record per minute, whatever order it arrives in.',
+  overview:
+    'WorkTrack is a productivity analytics platform. I work on the backend that ingests activity telemetry from desktop apps, reconciles it and builds the daily figures shown on dashboards.',
+  features: [
+    'Validates each telemetry window against a versioned contract',
+    'Same result for any arrival order or duplicate delivery',
+    'Raw reports are never changed; corrections are added beside them',
+    'Daily rollups rebuild only when their inputs change',
+    'Missing data is marked as missing, never scored as inactivity',
+  ],
+  tech: ['Python', 'FastAPI', 'MongoDB', 'Redis', 'pytest'],
+  architecture: ['Desktop telemetry', 'Contract check', 'Immutable reports', 'Reconciliation', 'Daily rollups', 'Dashboards'],
+  gates: ['Contract check'],
+}
+
+export const mandi: Project = {
+  id: 'mandi',
+  title: 'What 25 years of mandi prices show',
+  subtitle: 'Data analysis for Fasal Mitra',
+  description:
+    'Guar sold for about ₹2,700 a quintal in Jaipur’s markets in 2011. A year later the median was ₹10,000, and by 2016 it was back near ₹3,000.',
+  overview:
+    'Fasal Mitra shows farmers market prices beside its crop advice. The data behind it is 286,155 price records from 29 markets in Jaipur district, 2001 to 2026. Crop names in the app and in the market data rarely match, so a cleaning step maps between them.',
+  features: [
+    '286,155 records, 113 commodities, 29 markets',
+    'Names cleaned and matched, such as pigeonpeas to arhar',
+    'Falls back from exact to partial name matches',
+    'Served through the same Flask API as the model',
+  ],
+  facts: [
+    { value: '286,155', label: 'price records' },
+    { value: '113', label: 'commodities' },
+    { value: '29', label: 'markets' },
+  ],
+  tech: ['Python', 'Pandas', 'Flask'],
+  architecture: ['Raw price CSV', 'Type and name cleaning', 'Name matching', 'Price per crop', 'Flask API'],
+  github: gh('Fasal_mitra_backend'),
+}
