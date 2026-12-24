@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { Check, FileCode2, Folder, Globe, Mail, MousePointer2, Search, ShoppingCart, Terminal, User } from 'lucide-react'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 
 type Scene = {
@@ -9,6 +10,8 @@ type Scene = {
   steps: string[]
   /** Pointer position for each step, as a percentage of the desktop. */
   pointer: [number, number][]
+  /** The same on phones, where the window fills the width. */
+  touch: [number, number][]
 }
 
 const SCENES: Scene[] = [
@@ -17,24 +20,28 @@ const SCENES: Scene[] = [
     window: 'File Explorer',
     steps: ['Search the project folder', 'Open auth.py', 'Explain it in plain words'],
     pointer: [[24, 21], [20, 30], [48, 57]],
+    touch: [[40, 15], [30, 24], [60, 51]],
   },
   {
     say: 'Email the report to Asha',
     window: 'Browser: Mail',
     steps: ['Open mail in the browser', 'Fill in the message', 'Send it'],
     pointer: [[51, 95], [36, 45], [11, 58]],
+    touch: [[50, 95], [50, 33], [15, 45]],
   },
   {
     say: 'Find Priya on LinkedIn',
     window: 'Browser: LinkedIn',
     steps: ['Open LinkedIn', 'Search for the name', 'Open the right profile'],
     pointer: [[50, 95], [30, 21], [26, 30]],
+    touch: [[50, 95], [45, 15], [40, 24]],
   },
   {
     say: 'Order a keyboard on Flipkart',
     window: 'Browser: Flipkart',
     steps: ['Open the store', 'Compare the results', 'Place the order'],
     pointer: [[50, 95], [35, 38], [12, 56]],
+    touch: [[50, 95], [52, 27], [18, 41]],
   },
 ]
 
@@ -90,7 +97,8 @@ export default function DesktopDemo() {
   const [scene, setScene] = useState(0)
   const [tick, setTick] = useState(0)
   const [chosen, setChosen] = useState(false)
-  const { say, window: title, steps, pointer } = SCENES[scene]
+  const { say, window: title, steps, ...at } = SCENES[scene]
+  const pointer = useMediaQuery('(max-width: 760px)') ? at.touch : at.pointer
   const step = reducedMotion ? steps.length - 1 : Math.min(tick, steps.length - 1)
 
   // Plays each command, then moves to the next one until the visitor picks their own.

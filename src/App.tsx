@@ -19,7 +19,7 @@ export default function App() {
   }, [reducedMotion])
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={reducedMotion ? 'always' : 'never'}>
       <a className="skip" href="#work">Skip to work</a>
       <Nav />
       <main>

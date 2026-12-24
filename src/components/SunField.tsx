@@ -9,6 +9,10 @@ const NEAREST = 4
 const FIELD_REACH = 3.4
 const LEVELS = 10
 const STREAKS = 16
+/** Narrow upright screens put the sun above the name; must match the hero media query in index.css. */
+const STACKED = '(max-width: 640px), (max-width: 899px) and (orientation: portrait)'
+/** How long the sun keeps looking where a finger last touched it. */
+const TOUCH_HOLD = 2600
 const COLORS = { core: '#ffd95e', mid: '#ff8f5c', rim: '#d02c5f', skill: '#ffffff', chip: '#fff1ec', chipText: '#2a0d18' }
 
 type Dot = { angle: number; radius: number; skill?: string }
@@ -80,12 +84,16 @@ export default function SunField({ host }: { host: RefObject<HTMLElement | null>
     let mouse: { x: number; y: number } | null = null
     let quiet: { left: number; top: number; right: number; bottom: number }[] = []
     let field = FIELD
+    let stacked = false
+    let floor = 0
+    let release = 0
     const query = { x: 0, y: 0 }
     const labelY: number[] = []
 
+    // When stacked, the sun also rises from behind the name as it grows.
     const position = (dot: Dot, spin: number, grow: number) => ({
       x: cx + Math.cos(dot.angle + spin) * dot.radius * R * grow,
-      y: cy + Math.sin(dot.angle + spin) * dot.radius * R * grow,
+      y: cy + Math.sin(dot.angle + spin) * dot.radius * R * grow + (stacked ? (1 - grow) * R : 0),
     })
 
     /** Dims the background around text so it stays easy to read. */
@@ -93,7 +101,7 @@ export default function SunField({ host }: { host: RefObject<HTMLElement | null>
       let amount = 1
       for (const box of quiet) {
         const away = Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom))
-        amount = Math.min(amount, 0.22 + Math.min(away / 110, 1) * 0.78)
+        amount = Math.min(amount, 0.22 + Math.min(away / (stacked ? 60 : 110), 1) * 0.78)
       }
       return amount
     }
@@ -101,7 +109,7 @@ export default function SunField({ host }: { host: RefObject<HTMLElement | null>
     const drawBackground = (spin: number) => {
       // Dots are grouped by brightness so each group is a single fill.
       const groups: Path2D[] = Array.from({ length: LEVELS }, () => new Path2D())
-      const size = R * 0.0085
+      const size = Math.max(R * 0.0085, 2)
       for (const dot of field) {
         const x = cx + Math.cos(dot.angle + spin) * dot.radius * R
         const y = cy + Math.sin(dot.angle + spin) * dot.radius * R
@@ -125,7 +133,7 @@ export default function SunField({ host }: { host: RefObject<HTMLElement | null>
       if (!reducedMotion) {
         ctx.lineCap = 'round'
         ctx.strokeStyle = COLORS.core
-        const count = width < 900 ? STREAKS / 2 : STREAKS
+        const count = stacked ? STREAKS / 2 : STREAKS
         for (let i = 0; i < count; i++) {
           const { speed, offset } = streak(i, 0)
           const travelled = clock * speed + offset
@@ -162,24 +170,26 @@ export default function SunField({ host }: { host: RefObject<HTMLElement | null>
       // With no pointer over the sun, the query drifts on its own.
       const target = pointer ?? {
         x: cx + Math.cos(clock * 0.31) * R * 0.5,
-        y: cy + Math.sin(clock * 0.47) * R * (width < 900 ? 0.3 : 0.5),
+        y: stacked ? cy - R * 0.15 + Math.sin(clock * 0.47) * R * 0.4 : cy + Math.sin(clock * 0.47) * R * 0.5,
       }
       const follow = reducedMotion || clock < 0.05 ? 1 : pointer ? 0.16 : 0.05
       query.x += (target.x - query.x) * follow
       query.y += (target.y - query.y) * follow
 
       const spread = (R * 0.17) ** 2
-      const base = R * 0.0125
+      const base = R * (stacked ? 0.0145 : 0.0125)
       for (const dot of DOTS) {
         const { x, y } = position(dot, spin, grow)
         const near = Math.exp(-((x - query.x) ** 2 + (y - query.y) ** 2) / spread)
         const wave = reducedMotion ? 0 : Math.sin(dot.radius * 9 - clock * 1.4) * 0.16
         const size = base * (dot.skill ? 1.45 : 0.8 + dot.radius * 0.4 + wave) * (1 + near * 0.7) * grow
         ctx.fillStyle = dot.skill ? COLORS.skill : dot.radius < 0.45 ? COLORS.core : dot.radius < 0.76 ? COLORS.mid : COLORS.rim
+        if (stacked) ctx.globalAlpha = calm(x, y)
         ctx.beginPath()
         ctx.arc(x, y, Math.max(size, 0), 0, Math.PI * 2)
         ctx.fill()
       }
+      ctx.globalAlpha = 1
 
       if (intro < 0.7) return
 
@@ -193,7 +203,7 @@ export default function SunField({ host }: { host: RefObject<HTMLElement | null>
       }
 
       const found = picked.map((dot) => ({ dot, ...position(dot, spin, grow) })).sort((a, b) => a.y - b.y)
-      const font = width < 900 ? 14 : 16
+      const font = stacked ? 14 : 16
       const row = font * 2.1
       ctx.font = `600 ${font}px "Anek Latin Variable", sans-serif`
       const widths = found.map(({ dot }) => ctx.measureText(dot.skill!).width + font * 1.5)
@@ -201,10 +211,11 @@ export default function SunField({ host }: { host: RefObject<HTMLElement | null>
       const gap = Math.min(R * 0.3, 110)
       const right = query.x + gap + widest < width - 12
       const edge = right ? query.x + gap : Math.max(query.x - gap, widest + 12)
-      const top = Math.min(Math.max(query.y - (row * (NEAREST - 1)) / 2, 90), height - row * NEAREST - 8)
+      const top = Math.min(Math.max(query.y - (row * (NEAREST - 1)) / 2, stacked ? 82 : 90), floor - row * NEAREST - 8 + font)
 
       ctx.strokeStyle = COLORS.chip
       ctx.lineWidth = 1.75
+      ctx.lineCap = 'round'
       found.forEach(({ x, y }, i) => {
         const goal = top + i * row
         labelY[i] = labelY[i] === undefined || reducedMotion ? goal : labelY[i] + (goal - labelY[i]) * 0.2
@@ -220,10 +231,12 @@ export default function SunField({ host }: { host: RefObject<HTMLElement | null>
       ctx.textBaseline = 'middle'
       found.forEach(({ dot }, i) => {
         const left = right ? edge : edge - widths[i]
-        ctx.fillStyle = COLORS.chip
+        // A thick round-capped line, since older phones have no roundRect.
+        ctx.lineWidth = font * 1.8
         ctx.beginPath()
-        ctx.roundRect(left, labelY[i] - font * 0.9, widths[i], font * 1.8, font * 0.9)
-        ctx.fill()
+        ctx.moveTo(left + font * 0.9, labelY[i])
+        ctx.lineTo(left + widths[i] - font * 0.9, labelY[i])
+        ctx.stroke()
         ctx.fillStyle = COLORS.chipText
         ctx.fillText(dot.skill!, left + font * 0.75, labelY[i] + 1)
       })
@@ -250,19 +263,23 @@ export default function SunField({ host }: { host: RefObject<HTMLElement | null>
       canvas.width = width * dpr
       canvas.height = height * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      if (width < 900) {
-        R = Math.min(width * 0.5, 300)
+      const origin = section.getBoundingClientRect()
+      stacked = window.matchMedia(STACKED).matches
+      floor = height
+      if (stacked) {
+        floor = section.querySelector('h1')!.getBoundingClientRect().top - origin.top
+        R = Math.min(width * 0.49, (floor - 44) / 1.42)
         cx = width / 2
-        cy = height - R * 0.72
+        cy = floor - R * 0.42
       } else {
         R = Math.min(width * 0.28, height * 0.47)
         cx = width - R * 0.92
         cy = height * 0.53
       }
       const farthest = Math.hypot(Math.max(cx, width - cx), Math.max(cy, height - cy)) / R
-      field = FIELD.filter((dot) => dot.radius < farthest + 0.05)
-      const origin = section.getBoundingClientRect()
-      quiet = [...section.querySelectorAll('h1, .hero-copy p, .actions, .hero-note')].map((element) => {
+      // Phones get every other background dot, which keeps the spiral and halves the work.
+      field = FIELD.filter((dot, i) => dot.radius < farthest + 0.05 && (!stacked || i % 2 === 0))
+      quiet = [...section.querySelectorAll(`${stacked ? 'h1 .mask' : 'h1'}, .hero-copy p, .actions, .hero-note`)].map((element) => {
         const box = element.getBoundingClientRect()
         return { left: box.left - origin.left, right: box.right - origin.left, top: box.top - origin.top, bottom: box.bottom - origin.top }
       })
@@ -273,6 +290,7 @@ export default function SunField({ host }: { host: RefObject<HTMLElement | null>
     }
 
     const onPointer = (event: PointerEvent) => {
+      clearTimeout(release)
       const box = section.getBoundingClientRect()
       const x = event.clientX - box.left
       const y = event.clientY - box.top
@@ -280,9 +298,15 @@ export default function SunField({ host }: { host: RefObject<HTMLElement | null>
       pointer = Math.hypot(x - cx, y - cy) < R * 1.05 ? { x, y } : null
       if (reducedMotion) draw()
     }
-    const onLeave = () => {
+    const forget = () => {
       pointer = null
       mouse = null
+    }
+    // Lifting a finger also counts as leaving, so a tap is held for a moment.
+    const onLeave = (event: PointerEvent) => {
+      clearTimeout(release)
+      if (event.pointerType === 'mouse') forget()
+      else release = window.setTimeout(forget, TOUCH_HOLD)
     }
 
     const sizes = new ResizeObserver(resize)
@@ -298,6 +322,7 @@ export default function SunField({ host }: { host: RefObject<HTMLElement | null>
 
     return () => {
       cancelAnimationFrame(frame)
+      clearTimeout(release)
       sizes.disconnect()
       views.disconnect()
       section.removeEventListener('pointermove', onPointer)
